@@ -1,0 +1,74 @@
+name: Bug Report / Feature Request
+description: Report a general bug, setup issue, or suggest a new feature (use Game Detection Report for undetected games)
+title: "[Issue] "
+body:
+  - type: dropdown
+    id: issue_type
+    attributes:
+      label: Issue Type
+      options:
+        - Bug Report
+        - Setup / Installation Issue
+        - Feature Request
+        - Question / Other
+    validations:
+      required: true
+
+  - type: dropdown
+    id: sharex_variant
+    attributes:
+      label: ShareX Variant
+      options:
+        - ShareX-Classic
+        - ShareX-HDR
+        - Patched ShareX-HDR Integrated Build
+        - Not sure / N/A
+    validations:
+      required: true
+
+  - type: dropdown
+    id: install_type
+    attributes:
+      label: Installation Type
+      options:
+        - Installed (e.g., C:\Program Files\ShareX)
+        - Portable
+        - Not sure / N/A
+    validations:
+      required: false
+
+  - type: dropdown
+    id: storage_mode
+    attributes:
+      label: Storage Mode
+      options:
+        - "-KeepOriginal (Keep both copies)"
+        - "Single copy (Delete ShareX original)"
+        - "N/A"
+    validations:
+      required: false
+
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+      description: Describe the issue, setup problem, or feature idea clearly.
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps_or_expected
+    attributes:
+      label: Steps to Reproduce / Expected Behavior
+      description: If reporting a bug, list the steps to reproduce and what you expected to happen.
+    validations:
+      required: false
+
+  - type: textarea
+    id: log_output
+    attributes:
+      label: "Log Output (Logs\\steam_sort_error.log)"
+      description: Paste any relevant log lines or error messages below (remove any personal Windows username or Steam account ID if needed).
+      render: text
+    validations:
+      required: false

@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Security & Anti-Cheat FAQ / 보안 및 안티치트 FAQ
+    url: https://github.com/guicheonkr/ShareX-SteamSort#security--anti-cheat-faq
+    about: Check VAC/anti-cheat safety details and Windows SmartScreen verification before opening an issue.
+  - name: Patched ShareX-HDR Source (steamsort-patched)
+    url: https://github.com/guicheonkr/ShareX-HDR/tree/steamsort-patched
+    about: Source repository for the GPL v3 ShareX-HDR patches included in the integrated builds.
