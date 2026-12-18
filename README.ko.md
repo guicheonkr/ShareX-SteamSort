@@ -2,7 +2,7 @@
 
 # ShareX-SteamSort
 
-**Steam 오버레이 없이도 ShareX 게임 스크린샷을 Steam 라이브러리에 바로 저장하세요.**
+**Steam 오버레이 없이 ShareX로 스크린샷 캡처 후 Steam 라이브러리에 바로 저장합니다!**
 
 ShareX(`ShareX-Classic` / `ShareX-HDR`)에서 쓰던 단축키, 이미지 포맷, 편집 기능은 그대로 유지하면서 게임 스크린샷만 Steam 스크린샷 관리자에 깔끔하게 모아줍니다:
 

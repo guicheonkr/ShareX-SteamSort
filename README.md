@@ -2,7 +2,7 @@
 
 # ShareX-SteamSort
 
-**Save ShareX game screenshots straight to your Steam library—without the Steam Overlay.**
+**Capture screenshots with ShareX without the Steam Overlay and save them straight to your Steam library!**
 
 Keep your ShareX (`ShareX-Classic` / `ShareX-HDR`) hotkeys, image formats, and editing workflows while organizing every in-game capture right inside Steam's Screenshot Manager:
 
