@@ -1,8 +1,11 @@
 blank_issues_enabled: true
 contact_links:
-  - name: Security & Anti-Cheat FAQ / 보안 및 안티치트 FAQ
-    url: https://github.com/guicheonkr/ShareX-SteamSort#security--anti-cheat-faq
+  - name: Security & Anti-Cheat FAQ (English)
+    url: https://github.com/guicheonkr/ShareX-SteamSort/blob/main/README.md#security--anti-cheat-faq
     about: Check VAC/anti-cheat safety details and Windows SmartScreen verification before opening an issue.
+  - name: 보안 및 안티치트 FAQ (한국어)
+    url: https://github.com/guicheonkr/ShareX-SteamSort/blob/main/README.ko.md#%EB%B3%B4%EC%95%88-%EB%B0%8F-%EC%95%88%ED%8B%B0%EC%B9%98%ED%8A%B8-faq
+    about: 이슈 작성 전 VAC/안티치트 안전성 및 Windows SmartScreen 안내를 먼저 확인하세요.
   - name: Patched ShareX-HDR Source (Release Archive)
     url: https://github.com/guicheonkr/ShareX-SteamSort/releases/latest
     about: Download the GPL v3 modified ShareX-HDR source archive alongside the integrated builds.
