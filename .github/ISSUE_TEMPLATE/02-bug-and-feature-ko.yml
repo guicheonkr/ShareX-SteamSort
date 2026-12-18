@@ -1,14 +1,14 @@
-name: 일반 버그 제보 / 기능 제안 (한국어)
-description: 일반 오류, 설치 문제 제보 또는 새 기능을 제안합니다 (게임 미감지는 게임 미감지 제보 양식을 이용해 주세요)
-title: "[이슈/제안] "
+name: 버그 제보 / 기능 제안 (한국어)
+description: 일반 버그, 설치 문제를 제보하거나 새 기능을 제안합니다 (미감지 게임은 게임 감지 제보 양식을 이용해 주세요)
+title: "[Issue] "
 body:
   - type: dropdown
     id: issue_type
     attributes:
-      label: 유형
+      label: 이슈 유형
       options:
         - 버그 제보
-        - 설치 / 설정 도구 문제
+        - 설정 / 설치 문제
         - 기능 제안
         - 질문 / 기타
     validations:
@@ -21,7 +21,7 @@ body:
       options:
         - ShareX-Classic
         - ShareX-HDR
-        - 패치판 ShareX-HDR 통합본
+        - 패치판 ShareX-HDR 통합 빌드
         - 잘 모름 / 해당 없음
     validations:
       required: true
@@ -31,8 +31,8 @@ body:
     attributes:
       label: 설치 형태
       options:
-        - '일반 설치판 (예: C:\Program Files\ShareX)'
-        - 포터블판
+        - '설치형 (예: C:\Program Files\ShareX)'
+        - 포터블
         - 잘 모름 / 해당 없음
     validations:
       required: false
@@ -42,8 +42,8 @@ body:
     attributes:
       label: 저장 방식
       options:
-        - "-KeepOriginal (원본 보존)"
-        - "단일 관리 (ShareX 원본 정리)"
+        - "-KeepOriginal (양쪽 사본 유지)"
+        - "단일 관리 (ShareX 원본 삭제)"
         - "해당 없음"
     validations:
       required: false
@@ -51,24 +51,24 @@ body:
   - type: textarea
     id: description
     attributes:
-      label: 상세 내용
-      description: 겪고 있는 오류, 설치 문제 또는 제안하고 싶은 기능을 적어주세요.
+      label: 설명
+      description: 이슈, 설정 문제 또는 기능 아이디어를 명확하게 설명해 주세요.
     validations:
       required: true
 
   - type: textarea
     id: steps_or_expected
     attributes:
-      label: 재현 순서 / 기대 동작
-      description: 버그 제보인 경우 재현 방법과 원래 기대했던 동작을 적어주세요.
+      label: 재현 절차 / 기대 동작
+      description: 버그를 제보하는 경우 재현 방법과 원래 기대했던 동작을 적어주세요.
     validations:
       required: false
 
   - type: textarea
     id: log_output
     attributes:
-      label: "오류 로그 (Logs\\steam_sort_error.log)"
-      description: 관련 오류 메시지나 로그 내용이 있다면 아래에 붙여넣어 주세요 (필요 시 개인 Windows 사용자명이나 Steam 계정 ID는 가려주세요).
+      label: "로그 출력 (Logs\\steam_sort_error.log)"
+      description: 관련 로그 줄이나 오류 메시지를 아래에 붙여넣어 주세요 (필요 시 개인 Windows 사용자 이름이나 Steam 계정 ID는 제거해 주세요).
       render: text
     validations:
       required: false
