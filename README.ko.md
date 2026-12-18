@@ -2,9 +2,14 @@
 
 # ShareX-SteamSort
 
-ShareX(`ShareX-Classic` / `ShareX-HDR`)를 사용해 **Steam 오버레이 없이 Steam 스크린샷을 찍고**, Steam 라이브러리에 실시간으로 동기화하는 도구입니다.
+**Steam 오버레이 없이도 ShareX 게임 스크린샷을 Steam 라이브러리에 바로 저장하세요.**
 
-ShareX로 스크린샷을 찍으면, `SteamSort`가 현재 활성 포그라운드 창이 Steam 게임인지 확인한 뒤 Steamworks API(`ISteamScreenshots::AddScreenshotToLibrary`)를 통해 Steam 라이브러리에 직접 등록합니다—따라서 Steam을 재시작하지 않아도 Steam 스크린샷 관리자에 즉시 나타납니다. API 등록을 사용할 수 없는 경우(Steam 미실행, 비-Steam 바로가기, 권한 불일치, 호환되는 로컬 `steam_api64.dll` 미존재 등)에는 Steam의 표준 스크린샷 폴더(`userdata\<AccountID>\760\remote\<AppID>\screenshots`)에 JPEG와 200px 썸네일을 직접 배치하는 방식으로 자동 폴백합니다.
+ShareX(`ShareX-Classic` / `ShareX-HDR`)에서 쓰던 단축키, 이미지 포맷, 편집 기능은 그대로 유지하면서 게임 스크린샷만 Steam 스크린샷 관리자에 깔끔하게 모아줍니다:
+
+- **Steam 오버레이 불필요** — Steam 게임 내 오버레이를 끈 상태에서도 **Steam 재시작 없이 라이브러리에 즉시 반영**됩니다. (Steam이 꺼져 있어도 안전하게 폴더 저장으로 자동 전환됩니다.)
+- **게임 화면만 똑똑하게 분리** — 게임 중 찍은 스크린샷만 Steam으로 보내고, 바탕화면·브라우저·메신저 캡처는 기존 ShareX 폴더에 그대로 남깁니다.
+- **`ShareX-HDR`로 선명한 HDR 캡처** — [`ShareX-HDR`](https://github.com/GotoFinal/ShareX-HDR)과 함께 쓰면 HDR 게임 캡처 시 밝기가 깨지는 문제 없이 톤매핑된 스크린샷을 Steam에 모을 수 있습니다 *(HDR 처리 자체는 `ShareX-HDR`의 성과입니다)*.
+- **안전하고 가벼운 동작** — 게임에 DLL을 인젝션하거나 Valve 바이너리를 동봉하지 않으며, 낮은 백그라운드 CPU 우선순위(`BelowNormal`)로 동작합니다.
 
 ![ShareX-SteamSort Demo](docs/demo.gif)
 

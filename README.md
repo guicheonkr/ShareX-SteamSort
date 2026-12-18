@@ -2,9 +2,14 @@
 
 # ShareX-SteamSort
 
-**Take Steam screenshots without the Steam Overlay** using ShareX (`ShareX-Classic` / `ShareX-HDR`), with live Steam library sync.
+**Save ShareX game screenshots straight to your Steam library—without the Steam Overlay.**
 
-When you take a screenshot with ShareX, `SteamSort` checks whether the active foreground window is a Steam game and registers it directly into your Steam library via the Steamworks API (`ISteamScreenshots::AddScreenshotToLibrary`)—so it appears in Steam's screenshot manager immediately without restarting Steam. When API registration is unavailable (Steam not running, non-Steam shortcut, privilege mismatch, no compatible local `steam_api64.dll`, etc.), it automatically falls back to placing the JPEG and a 200px thumbnail into Steam's standard screenshot folder (`userdata\<AccountID>\760\remote\<AppID>\screenshots`).
+Keep your ShareX (`ShareX-Classic` / `ShareX-HDR`) hotkeys, image formats, and editing workflows while organizing every in-game capture right inside Steam's Screenshot Manager:
+
+- **Zero Steam Overlay needed** — Works with the Steam In-Game Overlay turned off, with **instant live library sync** (no Steam restart required; safely falls back to local folder saving if Steam is closed).
+- **Games only, zero clutter** — Automatically separates in-game captures from desktop, browser, or messenger screenshots so everyday captures stay in your regular ShareX folder.
+- **HDR-ready with `ShareX-HDR`** — Pair with [`ShareX-HDR`](https://github.com/GotoFinal/ShareX-HDR) to collect clean, tone-mapped HDR screenshots without blown-out brightness *(handled by `ShareX-HDR` itself)*.
+- **Safe & lightweight** — No DLL injection, no bundled Valve binaries, and low background CPU priority (`BelowNormal`).
 
 ![ShareX-SteamSort Demo](docs/demo.gif)
 
