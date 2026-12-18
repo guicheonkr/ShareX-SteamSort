@@ -7,6 +7,14 @@ using System.Reflection;
 using System.Text;
 using System.Threading;
 
+[assembly: AssemblyTitle("Setup-ShareX-SteamSort")]
+[assembly: AssemblyDescription("One-shot setup utility for ShareX-SteamSort")]
+[assembly: AssemblyProduct("ShareX-SteamSort")]
+[assembly: AssemblyCompany("guicheonkr")]
+[assembly: AssemblyCopyright("Copyright (c) 2026 guicheonkr (MIT License)")]
+[assembly: AssemblyVersion("1.0.0.0")]
+[assembly: AssemblyFileVersion("1.0.0.0")]
+
 namespace SetupShareXSteamSort
 {
     internal static class Program
@@ -35,8 +43,11 @@ namespace SetupShareXSteamSort
             bool noPause = false;
             string mode = "Prompt";
             string testConfigDir = "";
+            string overrideConfigDir = "";
             string installScriptsTarget = null;
             bool folderOnly = false;
+            bool disableAutoUpdate = false;
+            bool skipScriptsExtract = false;
 
             for (int i = 0; i < args.Length; i++)
             {
@@ -49,6 +60,14 @@ namespace SetupShareXSteamSort
                 {
                     folderOnly = true;
                 }
+                else if (a.Equals("--disable-auto-update", StringComparison.OrdinalIgnoreCase))
+                {
+                    disableAutoUpdate = true;
+                }
+                else if (a.Equals("--skip-scripts-extract", StringComparison.OrdinalIgnoreCase))
+                {
+                    skipScriptsExtract = true;
+                }
                 else if (a.Equals("--mode", StringComparison.OrdinalIgnoreCase) && i + 1 < args.Length)
                 {
                     mode = args[++i];
@@ -56,6 +75,10 @@ namespace SetupShareXSteamSort
                 else if (a.Equals("--test-config-dir", StringComparison.OrdinalIgnoreCase) && i + 1 < args.Length)
                 {
                     testConfigDir = args[++i];
+                }
+                else if (a.Equals("--config-dir", StringComparison.OrdinalIgnoreCase) && i + 1 < args.Length)
+                {
+                    overrideConfigDir = args[++i];
                 }
                 else if (a.Equals("--install-scripts", StringComparison.OrdinalIgnoreCase) && i + 1 < args.Length)
                 {
@@ -87,7 +110,7 @@ namespace SetupShareXSteamSort
             int exitCode = 0;
             try
             {
-                exitCode = RunSetup(mode, folderOnly, testConfigDir);
+                exitCode = RunSetup(mode, folderOnly, testConfigDir, overrideConfigDir, disableAutoUpdate, skipScriptsExtract);
             }
             catch (Exception ex)
             {
@@ -108,7 +131,7 @@ namespace SetupShareXSteamSort
             return exitCode;
         }
 
-        private static int RunSetup(string mode, bool folderOnly, string testConfigDir)
+        private static int RunSetup(string mode, bool folderOnly, string testConfigDir, string overrideConfigDir, bool disableAutoUpdate, bool skipScriptsExtract)
         {
             Console.ForegroundColor = ConsoleColor.Cyan;
             Console.WriteLine("=====================================================");
@@ -191,39 +214,42 @@ namespace SetupShareXSteamSort
             }
 
             string scriptsDir = Path.Combine(shareXDir, "Scripts");
-            if (CanWriteDirectory(scriptsDir))
+            if (!skipScriptsExtract)
             {
-                ExtractScriptsPayload(scriptsDir);
-            }
-            else
-            {
-                Console.ForegroundColor = ConsoleColor.Yellow;
-                Console.WriteLine(T(
-                    "Requesting administrator permission to place Scripts files in the ShareX folder...",
-                    "ShareX 폴더에 Scripts 파일을 배치하기 위해 관리자 권한을 요청합니다..."));
-                Console.ResetColor();
-
-                ProcessStartInfo psi = new ProcessStartInfo();
-                psi.FileName = exePath;
-                psi.Arguments = "--install-scripts \"" + scriptsDir + "\"";
-                psi.Verb = "runas";
-                psi.UseShellExecute = true;
-
-                using (Process elev = Process.Start(psi))
+                if (CanWriteDirectory(scriptsDir))
                 {
-                    elev.WaitForExit();
-                    if (elev.ExitCode != 0)
+                    ExtractScriptsPayload(scriptsDir);
+                }
+                else
+                {
+                    Console.ForegroundColor = ConsoleColor.Yellow;
+                    Console.WriteLine(T(
+                        "Requesting administrator permission to place Scripts files in the ShareX folder...",
+                        "ShareX 폴더에 Scripts 파일을 배치하기 위해 관리자 권한을 요청합니다..."));
+                    Console.ResetColor();
+
+                    ProcessStartInfo psi = new ProcessStartInfo();
+                    psi.FileName = exePath;
+                    psi.Arguments = "--install-scripts \"" + scriptsDir + "\"";
+                    psi.Verb = "runas";
+                    psi.UseShellExecute = true;
+
+                    using (Process elev = Process.Start(psi))
                     {
-                        throw new InvalidOperationException(T(
-                            "Failed to copy files to the Scripts folder (elevation declined or error).",
-                            "Scripts 폴더에 파일을 복사하지 못했습니다 (관리자 권한 거부 또는 오류)."));
+                        elev.WaitForExit();
+                        if (elev.ExitCode != 0)
+                        {
+                            throw new InvalidOperationException(T(
+                                "Failed to copy files to the Scripts folder (elevation declined or error).",
+                                "Scripts 폴더에 파일을 복사하지 못했습니다 (관리자 권한 거부 또는 오류)."));
+                        }
                     }
                 }
             }
 
             string dllStatus = EnsureLocalSteamApiDll(scriptsDir, shareXDir, isTestMode);
 
-            string configResult = MergeShareXConfig(shareXDir, Path.Combine(scriptsDir, "SteamSort.ps1"), keepOriginal, folderOnly, testConfigDir, _isKorean);
+            string configResult = MergeShareXConfig(shareXDir, Path.Combine(scriptsDir, "SteamSort.ps1"), keepOriginal, folderOnly, testConfigDir, overrideConfigDir, disableAutoUpdate, _isKorean);
 
             Console.WriteLine();
             Console.ForegroundColor = ConsoleColor.Green;
@@ -498,224 +524,175 @@ namespace SetupShareXSteamSort
             }
         }
 
-        private static string MergeShareXConfig(string shareXDir, string scriptPath, bool keepOriginal, bool folderOnly, string testConfigDir, bool isKorean)
+        private static string MergeShareXConfig(
+            string shareXDir,
+            string scriptPath,
+            bool keepOriginal,
+            bool folderOnly,
+            string testConfigDir,
+            string overrideConfigDir,
+            bool disableAutoUpdate,
+            bool isKorean)
         {
-            string psScript = @"& {
-$ErrorActionPreference = 'Stop'
-[Console]::OutputEncoding = [System.Text.Encoding]::UTF8
-
-$ShareXDir     = $env:SHAREX_SS_DIR
-$ScriptPath    = $env:SHAREX_SS_SCRIPT
-$KeepOriginal  = [int]$env:SHAREX_SS_KEEP
-$FolderOnly    = [int]$env:SHAREX_SS_FOLDERONLY
-$TestConfigDir = $env:SHAREX_SS_TESTDIR
-
-function Ensure-PropObject {
-    param([psobject]$Parent, [string]$Name)
-    $existing = $Parent.PSObject.Properties[$Name]
-    if ($null -eq $existing -or $null -eq $existing.Value -or ($existing.Value -isnot [psobject])) {
-        $obj = New-Object PSObject
-        if ($null -eq $existing) { $Parent | Add-Member -NotePropertyName $Name -NotePropertyValue $obj }
-        else { $existing.Value = $obj }
-        return $obj
-    }
-    return $existing.Value
-}
-
-function Set-PropValue {
-    param([psobject]$Parent, [string]$Name, $Value)
-    $existing = $Parent.PSObject.Properties[$Name]
-    if ($null -eq $existing) { $Parent | Add-Member -NotePropertyName $Name -NotePropertyValue $Value }
-    else { $existing.Value = $Value }
-}
-
-function Resolve-CandidatePath {
-    param([string]$RawPath, [string]$BaseDir)
-    if ([string]::IsNullOrWhiteSpace($RawPath)) { return $null }
-    $expanded = [Environment]::ExpandEnvironmentVariables($RawPath.Trim().Trim('""'))
-    if ([System.IO.Path]::IsPathRooted($expanded)) { return $expanded }
-    if (-not [string]::IsNullOrWhiteSpace($BaseDir)) { return [System.IO.Path]::GetFullPath((Join-Path $BaseDir $expanded)) }
-    return [System.IO.Path]::GetFullPath($expanded)
-}
-
-function Resolve-InstalledConfigFolder {
-    param([string]$ExeDir)
-    $defaultPersonal = Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'ShareX'
-    foreach ($regRoot in @('HKLM:\SOFTWARE\ShareX', 'HKCU:\SOFTWARE\ShareX')) {
-        try {
-            $val = (Get-ItemProperty -Path $regRoot -Name 'PersonalPath' -ErrorAction SilentlyContinue).PersonalPath
-            if (-not [string]::IsNullOrWhiteSpace($val)) { return (Resolve-CandidatePath -RawPath ([string]$val) -BaseDir $ExeDir) }
-        } catch {}
-    }
-    foreach ($cfg in @((Join-Path $ExeDir 'PersonalPath.cfg'), (Join-Path $defaultPersonal 'PersonalPath.cfg'))) {
-        if (Test-Path -LiteralPath $cfg) {
-            $raw = ([System.IO.File]::ReadAllText($cfg, [System.Text.Encoding]::UTF8)).Trim()
-            if (-not [string]::IsNullOrWhiteSpace($raw)) { return (Resolve-CandidatePath -RawPath $raw -BaseDir (Split-Path -Path $cfg -Parent)) }
-        }
-    }
-    return $defaultPersonal
-}
-
-if (-not [string]::IsNullOrWhiteSpace($TestConfigDir)) {
-    $ConfigDir = $TestConfigDir
-    $ModeKey = 'Test'
-} elseif (Test-Path -LiteralPath (Join-Path $ShareXDir 'Portable')) {
-    $ConfigDir = Join-Path $ShareXDir 'ShareX'
-    $ModeKey = 'Portable'
-} else {
-    $ConfigDir = Resolve-InstalledConfigFolder -ExeDir $ShareXDir
-    $ModeKey = 'Installed'
-}
-
-if (-not (Test-Path -LiteralPath $ConfigDir)) {
-    New-Item -Path $ConfigDir -ItemType Directory -Force | Out-Null
-}
-$ConfigPath = Join-Path $ConfigDir 'ApplicationConfig.json'
-
-$BackupPath = $null
-if (Test-Path -LiteralPath $ConfigPath) {
-    $BackupPath = ""$ConfigPath.bak-"" + (Get-Date).ToString('yyyyMMddHHmmss')
-    Copy-Item -LiteralPath $ConfigPath -Destination $BackupPath -Force
-    $jsonText = [System.IO.File]::ReadAllText($ConfigPath, [System.Text.Encoding]::UTF8)
-    if ([string]::IsNullOrWhiteSpace($jsonText)) { $root = New-Object PSObject }
-    else { $root = ConvertFrom-Json -InputObject $jsonText }
-} else {
-    $root = New-Object PSObject
-}
-
-$dts = Ensure-PropObject $root 'DefaultTaskSettings'
-$existingAfterCapture = [string]($dts.AfterCaptureJob)
-$flags = New-Object System.Collections.Generic.List[string]
-if (-not [string]::IsNullOrWhiteSpace($existingAfterCapture) -and $existingAfterCapture -ne 'None') {
-    foreach ($part in $existingAfterCapture.Split(',')) {
-        $t = $part.Trim()
-        if ($t -and -not $flags.Contains($t)) { $flags.Add($t) }
-    }
-} else {
-    $flags.Add('CopyImageToClipboard')
-}
-if (-not $flags.Contains('SaveImageToFile')) { $flags.Add('SaveImageToFile') }
-if (-not $flags.Contains('PerformActions'))  { $flags.Add('PerformActions') }
-Set-PropValue $dts 'AfterCaptureJob' ($flags -join ', ')
-
-$existingActions = @()
-if ($null -ne $dts.PSObject.Properties['ExternalPrograms'] -and $null -ne $dts.ExternalPrograms) {
-    $existingActions = @($dts.ExternalPrograms)
-}
-
-$useAppDirVar = $false
-foreach ($act in $existingActions) {
-    if ([string]$act.Name -eq 'SteamSort' -and ([string]$act.Args -like '*%ShareXAppDir%*')) {
-        $useAppDirVar = $true
-        break
-    }
-}
-if (-not $useAppDirVar) {
-    $shareXDll = Join-Path $ShareXDir 'ShareX.dll'
-    if (Test-Path -LiteralPath $shareXDll) {
-        try {
-            $dllBytes = [System.IO.File]::ReadAllBytes($shareXDll)
-            if ([System.Text.Encoding]::Unicode.GetString($dllBytes).Contains('ShareXAppDir')) {
-                $useAppDirVar = $true
-            }
-        } catch {}
-    }
-}
-$effectiveScriptPath = if ($useAppDirVar) { '%ShareXAppDir%\Scripts\SteamSort.ps1' } else { $ScriptPath }
-
-$extraFlags = ''
-if ($KeepOriginal -eq 1) { $extraFlags += ' -KeepOriginal' }
-if ($FolderOnly -eq 1)   { $extraFlags += ' -FolderOnly' }
-
-$scriptArgs = ""-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `""$effectiveScriptPath`""$extraFlags `""`$input`""""
-
-$actionObj = [PSCustomObject]@{
-    IsActive        = $true
-    Name            = 'SteamSort'
-    Path            = ""$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe""
-    Args            = $scriptArgs
-    OutputExtension = ''
-    Extensions      = 'jpg, jpeg, png, bmp, tif, tiff'
-    HiddenWindow    = $true
-    DeleteInputFile = $false
-}
-
-$newActions = New-Object System.Collections.Generic.List[object]
-$replaced = $false
-foreach ($act in $existingActions) {
-    if ([string]$act.Name -eq 'SteamSort') {
-        if (-not $replaced) { $newActions.Add($actionObj); $replaced = $true }
-    } else {
-        $newActions.Add($act)
-    }
-}
-if (-not $replaced) { $newActions.Add($actionObj) }
-Set-PropValue $dts 'ExternalPrograms' @($newActions.ToArray())
-
-$outJson = $root | ConvertTo-Json -Depth 50
-[System.IO.File]::WriteAllText($ConfigPath, $outJson, (New-Object System.Text.UTF8Encoding($false)))
-
-Write-Output ('MODE=' + $ModeKey)
-Write-Output ('CONFIG=' + $ConfigPath)
-if ($BackupPath) { Write-Output ('BACKUP=' + $BackupPath) }
-}
-";
-
-            ProcessStartInfo psi = new ProcessStartInfo();
-            psi.FileName = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), @"System32\WindowsPowerShell\v1.0\powershell.exe");
-            psi.Arguments = "-NoProfile -ExecutionPolicy Bypass -Command -";
-            psi.UseShellExecute = false;
-            psi.CreateNoWindow = true;
-            psi.RedirectStandardInput = true;
-            psi.RedirectStandardOutput = true;
-            psi.RedirectStandardError = true;
-            psi.StandardOutputEncoding = Encoding.UTF8;
-            psi.StandardErrorEncoding = Encoding.UTF8;
-            psi.EnvironmentVariables["SHAREX_SS_DIR"] = shareXDir ?? "";
-            psi.EnvironmentVariables["SHAREX_SS_SCRIPT"] = scriptPath ?? "";
-            psi.EnvironmentVariables["SHAREX_SS_KEEP"] = keepOriginal ? "1" : "0";
-            psi.EnvironmentVariables["SHAREX_SS_FOLDERONLY"] = folderOnly ? "1" : "0";
-            psi.EnvironmentVariables["SHAREX_SS_TESTDIR"] = testConfigDir ?? "";
-
-            string stdout;
-            string stderr;
-            int exitCode;
-            using (Process proc = Process.Start(psi))
+            string configDir;
+            string modeKey;
+            if (!string.IsNullOrWhiteSpace(testConfigDir))
             {
-                var stdoutTask = proc.StandardOutput.ReadToEndAsync();
-                var stderrTask = proc.StandardError.ReadToEndAsync();
-
-                proc.StandardInput.WriteLine(psScript);
-                proc.StandardInput.WriteLine("");
-                proc.StandardInput.Close();
-
-                proc.WaitForExit();
-                stdout = stdoutTask.GetAwaiter().GetResult();
-                stderr = stderrTask.GetAwaiter().GetResult();
-                exitCode = proc.ExitCode;
+                configDir = testConfigDir;
+                modeKey = "Test";
             }
-
-            if (exitCode != 0)
+            else if (!string.IsNullOrWhiteSpace(overrideConfigDir))
             {
-                throw new InvalidOperationException(
-                    (isKorean ? "ShareX 설정 갱신 실패: " : "Failed to update ShareX config: ") + stderr.Trim());
+                configDir = overrideConfigDir;
+                modeKey = File.Exists(Path.Combine(shareXDir, "Portable")) ? "Portable" : "Installed";
+            }
+            else if (File.Exists(Path.Combine(shareXDir, "Portable")))
+            {
+                configDir = Path.Combine(shareXDir, "ShareX");
+                modeKey = "Portable";
+            }
+            else
+            {
+                configDir = ResolveShareXPersonalDirForSetup(shareXDir);
+                if (string.IsNullOrWhiteSpace(configDir))
+                {
+                    configDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "ShareX");
+                }
+                modeKey = "Installed";
             }
 
-            string modeKey = "";
-            string configPath = "";
-            string backupPath = "";
-            foreach (string rawLine in stdout.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries))
+            if (!Directory.Exists(configDir))
             {
-                if (rawLine.StartsWith("MODE=", StringComparison.Ordinal)) modeKey = rawLine.Substring(5).Trim();
-                else if (rawLine.StartsWith("CONFIG=", StringComparison.Ordinal)) configPath = rawLine.Substring(7).Trim();
-                else if (rawLine.StartsWith("BACKUP=", StringComparison.Ordinal)) backupPath = rawLine.Substring(7).Trim();
+                Directory.CreateDirectory(configDir);
+            }
+            string configPath = Path.Combine(configDir, "ApplicationConfig.json");
+
+            string backupPath = null;
+            JsonObject root;
+            if (File.Exists(configPath))
+            {
+                backupPath = configPath + ".bak-" + DateTime.Now.ToString("yyyyMMddHHmmss");
+                File.Copy(configPath, backupPath, true);
+                string jsonText = File.ReadAllText(configPath, Encoding.UTF8);
+                if (string.IsNullOrWhiteSpace(jsonText))
+                {
+                    root = new JsonObject();
+                }
+                else
+                {
+                    object parsed = JsonParser.Parse(jsonText);
+                    root = parsed as JsonObject ?? new JsonObject();
+                }
+            }
+            else
+            {
+                root = new JsonObject();
             }
 
-            if (string.IsNullOrEmpty(configPath))
+            if (disableAutoUpdate)
             {
-                throw new InvalidOperationException(
-                    isKorean ? "ShareX 설정 갱신 결과를 확인할 수 없습니다." : "Failed to verify updated ShareX config path.");
+                root.Set("AutoCheckUpdate", false);
             }
+
+            JsonObject dts = root.GetOrCreateObject("DefaultTaskSettings");
+            string existingAfterCapture = dts.GetString("AfterCaptureJob");
+            List<string> flags = new List<string>();
+            if (!string.IsNullOrWhiteSpace(existingAfterCapture) && !existingAfterCapture.Equals("None", StringComparison.OrdinalIgnoreCase))
+            {
+                foreach (string part in existingAfterCapture.Split(','))
+                {
+                    string t = part.Trim();
+                    if (!string.IsNullOrEmpty(t) && !ContainsString(flags, t))
+                    {
+                        flags.Add(t);
+                    }
+                }
+            }
+            else
+            {
+                flags.Add("CopyImageToClipboard");
+            }
+            if (!ContainsString(flags, "SaveImageToFile")) flags.Add("SaveImageToFile");
+            if (!ContainsString(flags, "PerformActions")) flags.Add("PerformActions");
+            dts.Set("AfterCaptureJob", string.Join(", ", flags.ToArray()));
+
+            List<object> existingActions = dts.GetArray("ExternalPrograms") ?? new List<object>();
+
+            bool useAppDirVar = false;
+            foreach (object item in existingActions)
+            {
+                JsonObject act = item as JsonObject;
+                if (act != null && string.Equals(act.GetString("Name"), "SteamSort", StringComparison.Ordinal))
+                {
+                    string prevArgs = act.GetString("Args") ?? "";
+                    if (prevArgs.IndexOf("%ShareXAppDir%", StringComparison.OrdinalIgnoreCase) >= 0)
+                    {
+                        useAppDirVar = true;
+                        break;
+                    }
+                }
+            }
+            if (!useAppDirVar)
+            {
+                string shareXDll = Path.Combine(shareXDir, "ShareX.dll");
+                if (File.Exists(shareXDll))
+                {
+                    try
+                    {
+                        byte[] dllBytes = File.ReadAllBytes(shareXDll);
+                        if (ContainsUnicodeAsciiToken(dllBytes, "ShareXAppDir"))
+                        {
+                            useAppDirVar = true;
+                        }
+                    }
+                    catch { }
+                }
+            }
+
+            string effectiveScriptPath = useAppDirVar ? @"%ShareXAppDir%\Scripts\SteamSort.ps1" : scriptPath;
+            string extraFlags = "";
+            if (keepOriginal) extraFlags += " -KeepOriginal";
+            if (folderOnly) extraFlags += " -FolderOnly";
+
+            string scriptArgs = "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File \"" + effectiveScriptPath + "\"" + extraFlags + " \"$input\"";
+            string psExePath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), @"System32\WindowsPowerShell\v1.0\powershell.exe");
+
+            JsonObject actionObj = new JsonObject();
+            actionObj.Set("IsActive", true);
+            actionObj.Set("Name", "SteamSort");
+            actionObj.Set("Path", psExePath);
+            actionObj.Set("Args", scriptArgs);
+            actionObj.Set("OutputExtension", "");
+            actionObj.Set("Extensions", "jpg, jpeg, png, bmp, tif, tiff");
+            actionObj.Set("HiddenWindow", true);
+            actionObj.Set("DeleteInputFile", false);
+
+            List<object> newActions = new List<object>();
+            bool replaced = false;
+            foreach (object item in existingActions)
+            {
+                JsonObject act = item as JsonObject;
+                if (act != null && string.Equals(act.GetString("Name"), "SteamSort", StringComparison.Ordinal))
+                {
+                    if (!replaced)
+                    {
+                        newActions.Add(actionObj);
+                        replaced = true;
+                    }
+                }
+                else
+                {
+                    newActions.Add(item);
+                }
+            }
+            if (!replaced)
+            {
+                newActions.Add(actionObj);
+            }
+            dts.Set("ExternalPrograms", newActions);
+
+            string outJson = JsonWriter.Serialize(root);
+            File.WriteAllText(configPath, outJson, new UTF8Encoding(false));
 
             string modeLabel;
             if (modeKey == "Test") modeLabel = isKorean ? "테스트 모드" : "Test mode";
@@ -752,6 +729,385 @@ if ($BackupPath) { Write-Output ('BACKUP=' + $BackupPath) }
                 }
             }
             return summary.ToString();
+        }
+
+        private static bool ContainsString(List<string> list, string target)
+        {
+            foreach (string s in list)
+            {
+                if (string.Equals(s, target, StringComparison.Ordinal)) return true;
+            }
+            return false;
+        }
+
+        private static bool ContainsUnicodeAsciiToken(byte[] haystack, string asciiToken)
+        {
+            byte[] needle = Encoding.Unicode.GetBytes(asciiToken);
+            if (needle.Length == 0 || haystack.Length < needle.Length) return false;
+            int limit = haystack.Length - needle.Length;
+            for (int i = 0; i <= limit; i++)
+            {
+                if (haystack[i] != needle[0]) continue;
+                bool match = true;
+                for (int j = 1; j < needle.Length; j++)
+                {
+                    if (haystack[i + j] != needle[j])
+                    {
+                        match = false;
+                        break;
+                    }
+                }
+                if (match) return true;
+            }
+            return false;
+        }
+
+        private sealed class JsonObject
+        {
+            public readonly List<string> Keys = new List<string>();
+            public readonly Dictionary<string, object> Map = new Dictionary<string, object>(StringComparer.Ordinal);
+
+            public void Set(string key, object value)
+            {
+                if (!Map.ContainsKey(key))
+                {
+                    Keys.Add(key);
+                }
+                Map[key] = value;
+            }
+
+            public object Get(string key)
+            {
+                object val;
+                return Map.TryGetValue(key, out val) ? val : null;
+            }
+
+            public string GetString(string key)
+            {
+                object val = Get(key);
+                return val as string;
+            }
+
+            public List<object> GetArray(string key)
+            {
+                return Get(key) as List<object>;
+            }
+
+            public JsonObject GetOrCreateObject(string key)
+            {
+                JsonObject obj = Get(key) as JsonObject;
+                if (obj == null)
+                {
+                    obj = new JsonObject();
+                    Set(key, obj);
+                }
+                return obj;
+            }
+        }
+
+        private sealed class JsonNumber
+        {
+            public readonly string Raw;
+            public JsonNumber(string raw) { Raw = raw; }
+        }
+
+        private sealed class JsonParser
+        {
+            private readonly string _s;
+            private int _pos;
+
+            private JsonParser(string s)
+            {
+                _s = s;
+            }
+
+            public static object Parse(string json)
+            {
+                JsonParser p = new JsonParser(json);
+                p.SkipWs();
+                object val = p.ReadValue();
+                p.SkipWs();
+                return val;
+            }
+
+            private void SkipWs()
+            {
+                while (_pos < _s.Length)
+                {
+                    char c = _s[_pos];
+                    if (c == ' ' || c == '\t' || c == '\r' || c == '\n') _pos++;
+                    else break;
+                }
+            }
+
+            private object ReadValue()
+            {
+                SkipWs();
+                if (_pos >= _s.Length) throw new FormatException("Unexpected end of JSON.");
+                char c = _s[_pos];
+                if (c == '{') return ReadObject();
+                if (c == '[') return ReadArray();
+                if (c == '"') return ReadString();
+                if (c == 't') { Expect("true"); return true; }
+                if (c == 'f') { Expect("false"); return false; }
+                if (c == 'n') { Expect("null"); return null; }
+                if (c == '-' || (c >= '0' && c <= '9')) return ReadNumber();
+                throw new FormatException("Unexpected JSON character '" + c + "' at position " + _pos);
+            }
+
+            private JsonObject ReadObject()
+            {
+                _pos++; // '{'
+                JsonObject obj = new JsonObject();
+                SkipWs();
+                if (_pos < _s.Length && _s[_pos] == '}')
+                {
+                    _pos++;
+                    return obj;
+                }
+                while (true)
+                {
+                    SkipWs();
+                    if (_pos >= _s.Length || _s[_pos] != '"') throw new FormatException("Expected string key at position " + _pos);
+                    string key = ReadString();
+                    SkipWs();
+                    if (_pos >= _s.Length || _s[_pos] != ':') throw new FormatException("Expected ':' at position " + _pos);
+                    _pos++;
+                    object val = ReadValue();
+                    obj.Set(key, val);
+                    SkipWs();
+                    if (_pos >= _s.Length) throw new FormatException("Unterminated JSON object.");
+                    char next = _s[_pos++];
+                    if (next == '}') break;
+                    if (next != ',') throw new FormatException("Expected ',' or '}' at position " + (_pos - 1));
+                }
+                return obj;
+            }
+
+            private List<object> ReadArray()
+            {
+                _pos++; // '['
+                List<object> list = new List<object>();
+                SkipWs();
+                if (_pos < _s.Length && _s[_pos] == ']')
+                {
+                    _pos++;
+                    return list;
+                }
+                while (true)
+                {
+                    list.Add(ReadValue());
+                    SkipWs();
+                    if (_pos >= _s.Length) throw new FormatException("Unterminated JSON array.");
+                    char next = _s[_pos++];
+                    if (next == ']') break;
+                    if (next != ',') throw new FormatException("Expected ',' or ']' at position " + (_pos - 1));
+                }
+                return list;
+            }
+
+            private string ReadString()
+            {
+                _pos++; // '"'
+                StringBuilder sb = new StringBuilder();
+                while (_pos < _s.Length)
+                {
+                    char c = _s[_pos++];
+                    if (c == '"') return sb.ToString();
+                    if (c == '\\')
+                    {
+                        if (_pos >= _s.Length) throw new FormatException("Unterminated string escape.");
+                        char esc = _s[_pos++];
+                        switch (esc)
+                        {
+                            case '"': sb.Append('"'); break;
+                            case '\\': sb.Append('\\'); break;
+                            case '/': sb.Append('/'); break;
+                            case 'b': sb.Append('\b'); break;
+                            case 'f': sb.Append('\f'); break;
+                            case 'n': sb.Append('\n'); break;
+                            case 'r': sb.Append('\r'); break;
+                            case 't': sb.Append('\t'); break;
+                            case 'u':
+                                if (_pos + 4 > _s.Length) throw new FormatException("Invalid unicode escape.");
+                                int code = Convert.ToInt32(_s.Substring(_pos, 4), 16);
+                                _pos += 4;
+                                sb.Append((char)code);
+                                break;
+                            default:
+                                throw new FormatException("Invalid JSON escape '\\" + esc + "'");
+                        }
+                    }
+                    else
+                    {
+                        sb.Append(c);
+                    }
+                }
+                throw new FormatException("Unterminated JSON string.");
+            }
+
+            private JsonNumber ReadNumber()
+            {
+                int start = _pos;
+                if (_s[_pos] == '-') _pos++;
+                while (_pos < _s.Length && _s[_pos] >= '0' && _s[_pos] <= '9') _pos++;
+                if (_pos < _s.Length && _s[_pos] == '.')
+                {
+                    _pos++;
+                    while (_pos < _s.Length && _s[_pos] >= '0' && _s[_pos] <= '9') _pos++;
+                }
+                if (_pos < _s.Length && (_s[_pos] == 'e' || _s[_pos] == 'E'))
+                {
+                    _pos++;
+                    if (_pos < _s.Length && (_s[_pos] == '+' || _s[_pos] == '-')) _pos++;
+                    while (_pos < _s.Length && _s[_pos] >= '0' && _s[_pos] <= '9') _pos++;
+                }
+                return new JsonNumber(_s.Substring(start, _pos - start));
+            }
+
+            private void Expect(string literal)
+            {
+                if (_pos + literal.Length > _s.Length || string.CompareOrdinal(_s, _pos, literal, 0, literal.Length) != 0)
+                {
+                    throw new FormatException("Expected '" + literal + "' at position " + _pos);
+                }
+                _pos += literal.Length;
+            }
+        }
+
+        private static class JsonWriter
+        {
+            public static string Serialize(object value)
+            {
+                StringBuilder sb = new StringBuilder();
+                WriteValue(sb, value, 0);
+                return sb.ToString();
+            }
+
+            private static void WriteValue(StringBuilder sb, object value, int indent)
+            {
+                if (value == null)
+                {
+                    sb.Append("null");
+                    return;
+                }
+                if (value is bool)
+                {
+                    sb.Append((bool)value ? "true" : "false");
+                    return;
+                }
+                if (value is JsonNumber)
+                {
+                    sb.Append(((JsonNumber)value).Raw);
+                    return;
+                }
+                string str = value as string;
+                if (str != null)
+                {
+                    WriteString(sb, str);
+                    return;
+                }
+                JsonObject obj = value as JsonObject;
+                if (obj != null)
+                {
+                    WriteObject(sb, obj, indent);
+                    return;
+                }
+                List<object> arr = value as List<object>;
+                if (arr != null)
+                {
+                    WriteArray(sb, arr, indent);
+                    return;
+                }
+                if (value is int || value is long)
+                {
+                    sb.Append(Convert.ToString(value, CultureInfo.InvariantCulture));
+                    return;
+                }
+                if (value is double || value is float || value is decimal)
+                {
+                    sb.Append(Convert.ToString(value, CultureInfo.InvariantCulture));
+                    return;
+                }
+                WriteString(sb, value.ToString());
+            }
+
+            private static void WriteObject(StringBuilder sb, JsonObject obj, int indent)
+            {
+                if (obj.Keys.Count == 0)
+                {
+                    sb.Append("{}");
+                    return;
+                }
+                sb.AppendLine("{");
+                for (int i = 0; i < obj.Keys.Count; i++)
+                {
+                    string key = obj.Keys[i];
+                    AppendIndent(sb, indent + 1);
+                    WriteString(sb, key);
+                    sb.Append(": ");
+                    WriteValue(sb, obj.Map[key], indent + 1);
+                    if (i < obj.Keys.Count - 1) sb.Append(",");
+                    sb.AppendLine();
+                }
+                AppendIndent(sb, indent);
+                sb.Append("}");
+            }
+
+            private static void WriteArray(StringBuilder sb, List<object> arr, int indent)
+            {
+                if (arr.Count == 0)
+                {
+                    sb.Append("[]");
+                    return;
+                }
+                sb.AppendLine("[");
+                for (int i = 0; i < arr.Count; i++)
+                {
+                    AppendIndent(sb, indent + 1);
+                    WriteValue(sb, arr[i], indent + 1);
+                    if (i < arr.Count - 1) sb.Append(",");
+                    sb.AppendLine();
+                }
+                AppendIndent(sb, indent);
+                sb.Append("]");
+            }
+
+            private static void WriteString(StringBuilder sb, string s)
+            {
+                sb.Append('"');
+                for (int i = 0; i < s.Length; i++)
+                {
+                    char c = s[i];
+                    switch (c)
+                    {
+                        case '"': sb.Append("\\\""); break;
+                        case '\\': sb.Append("\\\\"); break;
+                        case '\b': sb.Append("\\b"); break;
+                        case '\f': sb.Append("\\f"); break;
+                        case '\n': sb.Append("\\n"); break;
+                        case '\r': sb.Append("\\r"); break;
+                        case '\t': sb.Append("\\t"); break;
+                        default:
+                            if (c < ' ')
+                            {
+                                sb.Append("\\u");
+                                sb.Append(((int)c).ToString("x4"));
+                            }
+                            else
+                            {
+                                sb.Append(c);
+                            }
+                            break;
+                    }
+                }
+                sb.Append('"');
+            }
+
+            private static void AppendIndent(StringBuilder sb, int level)
+            {
+                for (int i = 0; i < level; i++) sb.Append("  ");
+            }
         }
     }
 }

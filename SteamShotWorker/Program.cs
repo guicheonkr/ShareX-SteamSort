@@ -2,12 +2,21 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
+using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Security.Cryptography.X509Certificates;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
 using Microsoft.Win32;
+
+[assembly: AssemblyTitle("SteamShotWorker")]
+[assembly: AssemblyDescription("Steamworks screenshot registration helper for ShareX-SteamSort")]
+[assembly: AssemblyProduct("ShareX-SteamSort")]
+[assembly: AssemblyCompany("guicheonkr")]
+[assembly: AssemblyCopyright("Copyright (c) 2026 guicheonkr (MIT License)")]
+[assembly: AssemblyVersion("1.0.0.0")]
+[assembly: AssemblyFileVersion("1.0.0.0")]
 
 namespace SteamShotWorker
 {

@@ -19,14 +19,14 @@ $ScriptPs1 = Join-Path $RepoRoot "SteamSort.ps1"
 Push-Location $DistDir
 try {
     Write-Host "[1/2] Building SteamShotWorker.exe (net48 x64)..." -ForegroundColor Cyan
-    & $Csc /nologo /target:exe /platform:x64 /optimize+ /nostdlib+ `
-        /r:"$FwDir\mscorlib.dll" /r:"$FwDir\System.dll" `
+    & $Csc /nologo /target:exe /platform:x64 /optimize+ /utf8output `
+        /r:"$FwDir\System.dll" `
         /out:$WorkerExe $WorkerSrc
     if ($LASTEXITCODE -ne 0) { throw "SteamShotWorker.exe compile failed." }
 
     Write-Host "[2/2] Building Setup-ShareX-SteamSort.exe (net48 x64, single-file)..." -ForegroundColor Cyan
-    & $Csc /nologo /target:exe /platform:x64 /optimize+ /nostdlib+ `
-        /r:"$FwDir\mscorlib.dll" /r:"$FwDir\System.dll" `
+    & $Csc /nologo /target:exe /platform:x64 /optimize+ /utf8output `
+        /r:"$FwDir\System.dll" `
         /resource:"$ScriptPs1,SteamSort.ps1" `
         /resource:"$WorkerExe,SteamShotWorker.exe" `
         /out:$SetupExe $SetupSrc
