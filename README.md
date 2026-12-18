@@ -23,7 +23,7 @@ When you take a screenshot with ShareX, `SteamSort` checks whether the active fo
 
 - **Steam library integration without the Steam Overlay**
   - Detects games by installation path and process tree even when the Steam Overlay is disabled, keeping your ShareX hotkeys, image formats, and workflows intact while saving screenshots to Steam's screenshot manager (ready for Steam Cloud upload as well).
-  - Paired with `ShareX-HDR`, tone-mapped HDR captures can be collected into your Steam library in the same way.
+  - Paired with [`ShareX-HDR`](https://github.com/GotoFinal/ShareX-HDR), tone-mapped HDR captures can be collected into your Steam library in the same way—also avoiding the washed-out / broken HDR brightness issue when capturing HDR games. *(Note: HDR capture and tone-mapping / brightness fixes are achievements of `ShareX-HDR` itself, not `ShareX-SteamSort`, and are highlighted alongside here because they are especially useful and important for HDR screenshots.)*
 - **Separates game captures from non-game captures**
   - Even if a Steam game is running in the background, screenshots are only routed to Steam when the **current foreground (active) window belongs to the actual game process**.
   - Captures of the desktop, web browsers, messengers, or launcher UIs stay in your regular ShareX output folder.
