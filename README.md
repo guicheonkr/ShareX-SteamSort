@@ -7,7 +7,7 @@
 Keep your ShareX (`ShareX-Classic` / `ShareX-HDR`) hotkeys, image formats, and editing workflows while organizing every in-game capture right inside Steam's Screenshot Manager:
 
 - **Zero Steam Overlay needed** — Works with the Steam In-Game Overlay turned off, with **instant live library sync** (no Steam restart required; safely falls back to local folder saving if Steam is closed).
-- **Games only, zero clutter** — Sends only screenshots taken inside Steam games to Steam, keeping other captures such as your desktop, browser, or messenger in your regular ShareX folder.
+- **Games only, zero clutter** — Sends only screenshots taken inside Steam games to Steam, keeping all other captures in your regular ShareX folder.
 - **HDR-ready with `ShareX-HDR`** — Pair with [`ShareX-HDR`](https://github.com/GotoFinal/ShareX-HDR) to collect clean, tone-mapped HDR screenshots without blown-out brightness *(handled by `ShareX-HDR` itself)*.
 - **Safe & lightweight** — No DLL injection, no bundled Valve binaries, and low background CPU priority (`BelowNormal`).
 

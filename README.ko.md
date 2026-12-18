@@ -7,7 +7,7 @@
 ShareX(`ShareX-Classic` / `ShareX-HDR`)에서 쓰던 단축키, 이미지 포맷, 편집 기능은 그대로 유지하면서 게임 스크린샷만 Steam 스크린샷 관리자에 깔끔하게 모아줍니다:
 
 - **Steam 오버레이 불필요** — Steam 게임 내 오버레이를 끈 상태에서도 **Steam 재시작 없이 라이브러리에 즉시 반영**됩니다. (Steam이 꺼져 있어도 안전하게 폴더 저장으로 자동 전환됩니다.)
-- **게임 화면만 똑똑하게 분리** — Steam 게임 중 찍은 스크린샷만 Steam으로 보내고, 그 외 바탕화면·브라우저·메신저 등의 캡처는 기존 ShareX 폴더에 그대로 남깁니다.
+- **게임 화면만 똑똑하게 분리** — Steam 게임 중 찍은 스크린샷만 Steam으로 보내고, 그 외 모든 캡처는 기존 ShareX 폴더에 그대로 남깁니다.
 - **`ShareX-HDR`로 선명한 HDR 캡처** — [`ShareX-HDR`](https://github.com/GotoFinal/ShareX-HDR)과 함께 쓰면 HDR 게임 캡처 시 밝기가 깨지는 문제 없이 톤매핑된 스크린샷을 Steam에 모을 수 있습니다 *(HDR 처리 자체는 `ShareX-HDR`의 성과입니다)*.
 - **안전하고 가벼운 동작** — 게임에 DLL을 인젝션하거나 Valve 바이너리를 동봉하지 않으며, 낮은 백그라운드 CPU 우선순위(`BelowNormal`)로 동작합니다.
 
