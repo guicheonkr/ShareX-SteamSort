@@ -25,8 +25,8 @@ namespace SetupShareXSteamSort
         {
             try
             {
-                Console.OutputEncoding = Encoding.UTF8;
-                Console.InputEncoding = Encoding.UTF8;
+                Console.OutputEncoding = new UTF8Encoding(false);
+                Console.InputEncoding = new UTF8Encoding(false);
             }
             catch { }
 
@@ -500,17 +500,15 @@ namespace SetupShareXSteamSort
 
         private static string MergeShareXConfig(string shareXDir, string scriptPath, bool keepOriginal, bool folderOnly, string testConfigDir, bool isKorean)
         {
-            string psScript = @"
-param(
-    [string]$ShareXDir,
-    [string]$ScriptPath,
-    [int]$KeepOriginal,
-    [int]$FolderOnly,
-    [string]$TestConfigDir,
-    [int]$IsKorean
-)
+            string psScript = @"& {
 $ErrorActionPreference = 'Stop'
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
+
+$ShareXDir     = $env:SHAREX_SS_DIR
+$ScriptPath    = $env:SHAREX_SS_SCRIPT
+$KeepOriginal  = [int]$env:SHAREX_SS_KEEP
+$FolderOnly    = [int]$env:SHAREX_SS_FOLDERONLY
+$TestConfigDir = $env:SHAREX_SS_TESTDIR
 
 function Ensure-PropObject {
     param([psobject]$Parent, [string]$Name)
@@ -560,13 +558,13 @@ function Resolve-InstalledConfigFolder {
 
 if (-not [string]::IsNullOrWhiteSpace($TestConfigDir)) {
     $ConfigDir = $TestConfigDir
-    $ModeLabel = if ($IsKorean -eq 1) { '테스트 모드' } else { 'Test mode' }
+    $ModeKey = 'Test'
 } elseif (Test-Path -LiteralPath (Join-Path $ShareXDir 'Portable')) {
     $ConfigDir = Join-Path $ShareXDir 'ShareX'
-    $ModeLabel = if ($IsKorean -eq 1) { '포터블 ShareX' } else { 'Portable ShareX' }
+    $ModeKey = 'Portable'
 } else {
     $ConfigDir = Resolve-InstalledConfigFolder -ExeDir $ShareXDir
-    $ModeLabel = if ($IsKorean -eq 1) { '설치판 ShareX' } else { 'Installed ShareX' }
+    $ModeKey = 'Installed'
 }
 
 if (-not (Test-Path -LiteralPath $ConfigDir)) {
@@ -657,62 +655,103 @@ Set-PropValue $dts 'ExternalPrograms' @($newActions.ToArray())
 $outJson = $root | ConvertTo-Json -Depth 50
 [System.IO.File]::WriteAllText($ConfigPath, $outJson, (New-Object System.Text.UTF8Encoding($false)))
 
-if ($IsKorean -eq 1) {
-    $saveModeText = if ($KeepOriginal -eq 1) { '1. 원본 보존 (스팀 + ShareX 폴더 둘 다 보관, -KeepOriginal)' } else { '2. 단일 관리 (스팀 폴더로 이동, ShareX 원본 정리)' }
-    Write-Output "" - 환경 구분        : $ModeLabel""
-    Write-Output "" - 저장 방식        : $saveModeText""
-    Write-Output "" - 배치된 스크립트  : $ScriptPath""
-    Write-Output "" - 연결된 설정 파일 : $ConfigPath""
-    if ($BackupPath) { Write-Output "" - 기존 설정 백업   : $BackupPath"" }
-} else {
-    $saveModeText = if ($KeepOriginal -eq 1) { '1. Keep original (both Steam & ShareX folders, -KeepOriginal)' } else { '2. Single copy (Steam folder only, delete ShareX original)' }
-    Write-Output "" - Environment  : $ModeLabel""
-    Write-Output "" - Storage mode : $saveModeText""
-    Write-Output "" - Script path  : $ScriptPath""
-    Write-Output "" - Config file  : $ConfigPath""
-    if ($BackupPath) { Write-Output "" - Config backup: $BackupPath"" }
+Write-Output ('MODE=' + $ModeKey)
+Write-Output ('CONFIG=' + $ConfigPath)
+if ($BackupPath) { Write-Output ('BACKUP=' + $BackupPath) }
 }
 ";
 
-            string tempPs1 = Path.Combine(Path.GetTempPath(), "SteamSortMerge_" + Guid.NewGuid().ToString("N") + ".ps1");
-            File.WriteAllText(tempPs1, psScript, new UTF8Encoding(true));
-            try
-            {
-                ProcessStartInfo psi = new ProcessStartInfo();
-                psi.FileName = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), @"System32\WindowsPowerShell\v1.0\powershell.exe");
-                psi.Arguments = string.Format(
-                    "-NoProfile -ExecutionPolicy Bypass -File \"{0}\" -ShareXDir \"{1}\" -ScriptPath \"{2}\" -KeepOriginal {3} -FolderOnly {4} -TestConfigDir \"{5}\" -IsKorean {6}",
-                    tempPs1,
-                    shareXDir,
-                    scriptPath,
-                    keepOriginal ? 1 : 0,
-                    folderOnly ? 1 : 0,
-                    testConfigDir ?? "",
-                    isKorean ? 1 : 0);
-                psi.UseShellExecute = false;
-                psi.CreateNoWindow = true;
-                psi.RedirectStandardOutput = true;
-                psi.RedirectStandardError = true;
-                psi.StandardOutputEncoding = Encoding.UTF8;
-                psi.StandardErrorEncoding = Encoding.UTF8;
+            ProcessStartInfo psi = new ProcessStartInfo();
+            psi.FileName = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), @"System32\WindowsPowerShell\v1.0\powershell.exe");
+            psi.Arguments = "-NoProfile -ExecutionPolicy Bypass -Command -";
+            psi.UseShellExecute = false;
+            psi.CreateNoWindow = true;
+            psi.RedirectStandardInput = true;
+            psi.RedirectStandardOutput = true;
+            psi.RedirectStandardError = true;
+            psi.StandardOutputEncoding = Encoding.UTF8;
+            psi.StandardErrorEncoding = Encoding.UTF8;
+            psi.EnvironmentVariables["SHAREX_SS_DIR"] = shareXDir ?? "";
+            psi.EnvironmentVariables["SHAREX_SS_SCRIPT"] = scriptPath ?? "";
+            psi.EnvironmentVariables["SHAREX_SS_KEEP"] = keepOriginal ? "1" : "0";
+            psi.EnvironmentVariables["SHAREX_SS_FOLDERONLY"] = folderOnly ? "1" : "0";
+            psi.EnvironmentVariables["SHAREX_SS_TESTDIR"] = testConfigDir ?? "";
 
-                using (Process proc = Process.Start(psi))
+            string stdout;
+            string stderr;
+            int exitCode;
+            using (Process proc = Process.Start(psi))
+            {
+                var stdoutTask = proc.StandardOutput.ReadToEndAsync();
+                var stderrTask = proc.StandardError.ReadToEndAsync();
+
+                proc.StandardInput.WriteLine(psScript);
+                proc.StandardInput.WriteLine("");
+                proc.StandardInput.Close();
+
+                proc.WaitForExit();
+                stdout = stdoutTask.GetAwaiter().GetResult();
+                stderr = stderrTask.GetAwaiter().GetResult();
+                exitCode = proc.ExitCode;
+            }
+
+            if (exitCode != 0)
+            {
+                throw new InvalidOperationException(
+                    (isKorean ? "ShareX 설정 갱신 실패: " : "Failed to update ShareX config: ") + stderr.Trim());
+            }
+
+            string modeKey = "";
+            string configPath = "";
+            string backupPath = "";
+            foreach (string rawLine in stdout.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries))
+            {
+                if (rawLine.StartsWith("MODE=", StringComparison.Ordinal)) modeKey = rawLine.Substring(5).Trim();
+                else if (rawLine.StartsWith("CONFIG=", StringComparison.Ordinal)) configPath = rawLine.Substring(7).Trim();
+                else if (rawLine.StartsWith("BACKUP=", StringComparison.Ordinal)) backupPath = rawLine.Substring(7).Trim();
+            }
+
+            if (string.IsNullOrEmpty(configPath))
+            {
+                throw new InvalidOperationException(
+                    isKorean ? "ShareX 설정 갱신 결과를 확인할 수 없습니다." : "Failed to verify updated ShareX config path.");
+            }
+
+            string modeLabel;
+            if (modeKey == "Test") modeLabel = isKorean ? "테스트 모드" : "Test mode";
+            else if (modeKey == "Portable") modeLabel = isKorean ? "포터블 ShareX" : "Portable ShareX";
+            else modeLabel = isKorean ? "설치판 ShareX" : "Installed ShareX";
+
+            StringBuilder summary = new StringBuilder();
+            if (isKorean)
+            {
+                string saveModeText = keepOriginal
+                    ? "1. 원본 보존 (스팀 + ShareX 폴더 둘 다 보관, -KeepOriginal)"
+                    : "2. 단일 관리 (스팀 폴더로 이동, ShareX 원본 정리)";
+                summary.AppendLine(" - 환경 구분        : " + modeLabel);
+                summary.AppendLine(" - 저장 방식        : " + saveModeText);
+                summary.AppendLine(" - 배치된 스크립트  : " + scriptPath);
+                summary.AppendLine(" - 연결된 설정 파일 : " + configPath);
+                if (!string.IsNullOrEmpty(backupPath))
                 {
-                    string stdout = proc.StandardOutput.ReadToEnd();
-                    string stderr = proc.StandardError.ReadToEnd();
-                    proc.WaitForExit();
-                    if (proc.ExitCode != 0)
-                    {
-                        throw new InvalidOperationException(
-                            (isKorean ? "ShareX 설정 갱신 실패: " : "Failed to update ShareX config: ") + stderr.Trim());
-                    }
-                    return stdout;
+                    summary.AppendLine(" - 기존 설정 백업   : " + backupPath);
                 }
             }
-            finally
+            else
             {
-                try { if (File.Exists(tempPs1)) File.Delete(tempPs1); } catch { }
+                string saveModeText = keepOriginal
+                    ? "1. Keep original (both Steam & ShareX folders, -KeepOriginal)"
+                    : "2. Single copy (Steam folder only, delete ShareX original)";
+                summary.AppendLine(" - Environment  : " + modeLabel);
+                summary.AppendLine(" - Storage mode : " + saveModeText);
+                summary.AppendLine(" - Script path  : " + scriptPath);
+                summary.AppendLine(" - Config file  : " + configPath);
+                if (!string.IsNullOrEmpty(backupPath))
+                {
+                    summary.AppendLine(" - Config backup: " + backupPath);
+                }
             }
+            return summary.ToString();
         }
     }
 }
