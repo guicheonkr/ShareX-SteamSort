@@ -6,7 +6,7 @@
 
 When you take a screenshot with ShareX, `SteamSort` checks whether the active foreground window is a Steam game and registers it directly into your Steam library via the Steamworks API (`ISteamScreenshots::AddScreenshotToLibrary`)—so it appears in Steam's screenshot manager immediately without restarting Steam. When API registration is unavailable (Steam not running, non-Steam shortcut, privilege mismatch, no compatible local `steam_api64.dll`, etc.), it automatically falls back to placing the JPEG and a 200px thumbnail into Steam's standard screenshot folder (`userdata\<AccountID>\760\remote\<AppID>\screenshots`).
 
-<!-- ![ShareX-SteamSort Demo](docs/demo.gif) -->
+![ShareX-SteamSort Demo](docs/demo.gif)
 
 ---
 

@@ -6,7 +6,7 @@
 
 ShareX로 게임 화면을 캡처하면, 현재 활성 창이 Steam 게임인지 판별해 Steamworks API(`ISteamScreenshots::AddScreenshotToLibrary`)로 Steam 라이브러리에 **즉시 등록**합니다. Steam을 재시작하지 않아도 Steam 스크린샷 관리자에서 바로 확인할 수 있으며, API 등록이 불가능한 환경(Steam 미실행·비-Steam 게임·권한 불일치·호환 로컬 `steam_api64.dll` 미존재 등)에서는 Steam 표준 스크린샷 폴더(`userdata\<AccountID>\760\remote\<AppID>\screenshots`)에 JPG 본문과 200px 썸네일을 직접 배치하는 방식으로 자동 폴백합니다.
 
-<!-- ![ShareX-SteamSort Demo](docs/demo.gif) -->
+![ShareX-SteamSort Demo](docs/demo.gif)
 
 ---
 
