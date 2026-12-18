@@ -89,7 +89,7 @@ body:
     id: behavior
     attributes:
       label: 발생 증상
-      description: 어떤 현상이 발생했는지 적어주세요 (예: Steam 대신 일반 ShareX 폴더에 저장됨, 실시간 등록 대신 폴더 폴백으로 동작함 등).
+      description: "어떤 현상이 발생했는지 적어주세요 (예: Steam 대신 일반 ShareX 폴더에 저장됨, 실시간 등록 대신 폴더 폴백으로 동작함 등)."
     validations:
       required: true
 

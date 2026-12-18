@@ -31,7 +31,7 @@ body:
     attributes:
       label: 설치 형태
       options:
-        - 일반 설치판 (예: C:\Program Files\ShareX)
+        - '일반 설치판 (예: C:\Program Files\ShareX)'
         - 포터블판
         - 잘 모름 / 해당 없음
     validations:
