@@ -1,0 +1,103 @@
+name: Game Detection / Fallback Report
+description: Report a Steam game that was not detected or fell back unexpectedly
+title: "[Detection] <Game Name> (<AppID>)"
+labels: ["bug"]
+body:
+  - type: input
+    id: game_name
+    attributes:
+      label: Game Name
+      placeholder: "e.g., Cyberpunk 2077"
+    validations:
+      required: true
+
+  - type: input
+    id: app_id
+    attributes:
+      label: Steam AppID
+      placeholder: "e.g., 1091500"
+    validations:
+      required: false
+
+  - type: dropdown
+    id: launcher
+    attributes:
+      label: Launcher / Storefront
+      options:
+        - Native Steam
+        - EA App
+        - Ubisoft Connect
+        - Rockstar
+        - Other
+    validations:
+      required: true
+
+  - type: input
+    id: install_location
+    attributes:
+      label: Install Location
+      placeholder: "e.g., inside steamapps\\common or custom external path"
+    validations:
+      required: false
+
+  - type: dropdown
+    id: sharex_variant
+    attributes:
+      label: ShareX Variant
+      options:
+        - ShareX-Classic
+        - ShareX-HDR
+        - Patched ShareX-HDR Integrated Build
+    validations:
+      required: true
+
+  - type: dropdown
+    id: capture_mode
+    attributes:
+      label: Capture Mode
+      options:
+        - Fullscreen
+        - Active Window
+        - Capture Region
+        - Image Editor
+        - Other
+    validations:
+      required: true
+
+  - type: dropdown
+    id: steam_overlay
+    attributes:
+      label: Steam Overlay Enabled?
+      options:
+        - "No"
+        - "Yes"
+        - Not sure
+    validations:
+      required: true
+
+  - type: dropdown
+    id: storage_mode
+    attributes:
+      label: Storage Mode
+      options:
+        - "-KeepOriginal (Keep both copies)"
+        - "Single copy (Delete ShareX original)"
+    validations:
+      required: true
+
+  - type: textarea
+    id: behavior
+    attributes:
+      label: Behavior Observed
+      description: Describe what happened (e.g., saved to ShareX regular folder instead of Steam, or fell back to folder mode).
+    validations:
+      required: true
+
+  - type: textarea
+    id: log_output
+    attributes:
+      label: "Log Output (Logs\\steam_sort_error.log)"
+      description: Paste relevant lines from steam_sort_error.log below (remove any personal Windows username or account ID if needed).
+      render: text
+    validations:
+      required: false

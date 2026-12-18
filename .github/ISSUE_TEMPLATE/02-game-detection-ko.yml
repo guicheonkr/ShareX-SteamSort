@@ -1,0 +1,103 @@
+name: 게임 미감지 / 폴백 제보 (한국어)
+description: Steam 게임이 감지되지 않거나 예상치 않게 폴더 폴백으로 동작한 경우를 제보합니다
+title: "[Detection] <게임 이름> (<AppID>)"
+labels: ["bug"]
+body:
+  - type: input
+    id: game_name
+    attributes:
+      label: 게임 이름
+      placeholder: "예: 사이버펑크 2077"
+    validations:
+      required: true
+
+  - type: input
+    id: app_id
+    attributes:
+      label: Steam AppID
+      placeholder: "예: 1091500"
+    validations:
+      required: false
+
+  - type: dropdown
+    id: launcher
+    attributes:
+      label: 런처 / 스토어
+      options:
+        - Steam 네이티브
+        - EA App
+        - Ubisoft Connect
+        - Rockstar
+        - 기타
+    validations:
+      required: true
+
+  - type: input
+    id: install_location
+    attributes:
+      label: 설치 경로
+      placeholder: "예: steamapps\\common 내부 또는 별도 외부 경로"
+    validations:
+      required: false
+
+  - type: dropdown
+    id: sharex_variant
+    attributes:
+      label: ShareX 버전
+      options:
+        - ShareX-Classic
+        - ShareX-HDR
+        - 패치판 ShareX-HDR 통합본
+    validations:
+      required: true
+
+  - type: dropdown
+    id: capture_mode
+    attributes:
+      label: 캡처 방식
+      options:
+        - 전체 화면
+        - 활성 창
+        - 영역 캡처
+        - 이미지 편집기
+        - 기타
+    validations:
+      required: true
+
+  - type: dropdown
+    id: steam_overlay
+    attributes:
+      label: Steam 오버레이 활성화 여부
+      options:
+        - 아니오
+        - 예
+        - 잘 모름
+    validations:
+      required: true
+
+  - type: dropdown
+    id: storage_mode
+    attributes:
+      label: 저장 방식
+      options:
+        - "-KeepOriginal (원본 보존)"
+        - "단일 관리 (ShareX 원본 정리)"
+    validations:
+      required: true
+
+  - type: textarea
+    id: behavior
+    attributes:
+      label: 발생 증상
+      description: 어떤 현상이 발생했는지 적어주세요 (예: Steam 대신 일반 ShareX 폴더에 저장됨, 실시간 등록 대신 폴더 폴백으로 동작함 등).
+    validations:
+      required: true
+
+  - type: textarea
+    id: log_output
+    attributes:
+      label: "오류 로그 (Logs\\steam_sort_error.log)"
+      description: steam_sort_error.log에서 관련 내용을 아래에 붙여넣어 주세요 (필요 시 개인 Windows 사용자명이나 계정 ID는 가려주세요).
+      render: text
+    validations:
+      required: false
