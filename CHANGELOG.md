@@ -8,6 +8,7 @@ All notable changes to **ShareX-SteamSort** are documented in this file.
 - Added `docs/demo.gif` preview to `README.md` and `README.ko.md`.
 - Added `.github/ISSUE_TEMPLATE/config.yml` and numbered English/Korean issue templates (`01`–`04`) for general bugs/features and game detection reports.
 - Added `CHANGELOG.md`.
+- Published the GPL v3 modified `ShareX-HDR` source archive (`ShareX-HDR-21.0.6-Patched-source.zip`) directly as a GitHub Release asset alongside the integrated builds and updated source links accordingly.
 
 ## [v21.0.6-steamsort-r1] - 2026-12-18
 
