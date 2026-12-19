@@ -2,6 +2,8 @@
 
 # ShareX-SteamSort
 
+[![Fairy](https://img.shields.io/badge/Fairy-%ED%9B%84%EC%9B%90-FF6B9D?style=flat-square)](https://fairy.hada.io/@steamsort)
+
 **Steam 오버레이 없이 ShareX로 스크린샷 캡처 후 Steam 라이브러리에 실시간 저장합니다!**
 
 ShareX(`ShareX-Classic` / `ShareX-HDR`)에서 쓰던 단축키, 이미지 포맷, 편집 기능은 그대로 유지하면서 게임 스크린샷만 Steam 스크린샷 관리자에 깔끔하게 모아줍니다:
@@ -173,6 +175,12 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1
   - 실시간 등록은 별도의 도우미 프로세스(`SteamShotWorker.exe`)에서 Valve의 표준 `ISteamScreenshots::AddScreenshotToLibrary` API를 호출합니다.
 - **Windows SmartScreen이나 백신이 경고를 표시하는 이유는 무엇인가요?**
   - 릴리즈 바이너리는 **서명되지 않은 오픈소스 빌드**이며, `SetupTool`이 ShareX가 PowerShell(`-ExecutionPolicy Bypass -WindowStyle Hidden`)을 호출하도록 구성합니다. [Releases](https://github.com/guicheonkr/ShareX-SteamSort/releases/latest)의 **SHA-256 체크섬**으로 파일 무결성을 검증하거나, 이 저장소의 모든 소스 파일을 검토하거나, [build.ps1](build.ps1)로 로컬에서 직접 컴파일할 수 있습니다.
+
+---
+
+## 후원
+
+프로젝트 후원: [Fairy](https://fairy.hada.io/@steamsort)
 
 ---
 

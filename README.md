@@ -2,6 +2,8 @@
 
 # ShareX-SteamSort
 
+[![Ko-fi](https://img.shields.io/badge/Ko--fi-Support-FF5E5B?style=flat-square&logo=ko-fi&logoColor=white)](https://ko-fi.com/dracodot)
+
 **Capture screenshots with ShareX without the Steam Overlay and save them to your Steam library in real time!**
 
 Keep your ShareX (`ShareX-Classic` / `ShareX-HDR`) hotkeys, image formats, and editing workflows while organizing every in-game capture right inside Steam's Screenshot Manager:
@@ -173,6 +175,12 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1
   - Live registration calls Valve's standard `ISteamScreenshots::AddScreenshotToLibrary` API from a separate helper process (`SteamShotWorker.exe`).
 - **Why does Windows SmartScreen or my antivirus show a warning?**
   - Release binaries are **unsigned open-source builds**, and `SetupTool` configures ShareX to invoke PowerShell (`-ExecutionPolicy Bypass -WindowStyle Hidden`). You can verify file integrity using the **SHA-256 checksums** in [Releases](https://github.com/guicheonkr/ShareX-SteamSort/releases/latest), inspect all source files in this repository, or compile everything yourself locally with [build.ps1](build.ps1).
+
+---
+
+## Support
+
+Support this project: [Ko-fi](https://ko-fi.com/dracodot)
 
 ---
 
