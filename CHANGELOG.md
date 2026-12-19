@@ -4,11 +4,19 @@ All notable changes to **ShareX-SteamSort** are documented in this file.
 
 ## [Unreleased]
 
+## [v21.0.6-steamsort-r2] - 2026-12-19
+
+### Patched `ShareX-HDR` Integrated Build
+- **Clipboard GDI `HBITMAP` leak fix (`ClipboardHelpers.cs`)**: Wrapped WinForms `DataObject` (`copy = true`) with `NonLeakingBitmapDataObject` so intermediate `Bitmap.GetHbitmap()` DIBSECTION handles are deleted immediately after `CopyImage`, eliminating per-capture GDI/private memory leaks on 4K clipboard copies.
+- **Task image & toast memory fix (`TaskManager.cs`)**: Passed an owned resized/cloned bitmap to toast notifications instead of setting `KeepImage = true`, and disposed completed `WorkerTask` images immediately.
+- **Lazy thumbnail panels (`TaskManager.cs`, `TaskThumbnailView.cs`, `MainForm.cs`)**: Deferred `TaskThumbnailPanel` creation until `ThumbnailView` is active, avoiding unnecessary panel/thumbnail overhead in `ListView` mode.
+- **HDR external-action handling (`WorkerTask.cs`, `ShareX-HDR-SteamSort-setup.iss`)**: Skipped the external-action HDR-to-SDR fallback dialog when `OutputMode` is `SdrOnly`, skipped redundant `LoadFileStream()` reopening after actions when `!Info.IsUploadJob`, and parameterized `ReleaseRevision` (`r2`) in the Inno Setup script.
+
 ### Documentation & Repository
 - Added `docs/demo.gif` preview to `README.md` and `README.ko.md`.
 - Added `.github/ISSUE_TEMPLATE/config.yml` and numbered English/Korean issue templates (`01`–`04`) for general bugs/features and game detection reports.
-- Added `CHANGELOG.md`.
-- Published the GPL v3 modified `ShareX-HDR` source archive (`ShareX-HDR-21.0.6-Patched-source.zip`) directly as a GitHub Release asset alongside the integrated builds and updated source links accordingly.
+- Added `CHANGELOG.md` and `SECURITY.md`.
+- Published the GPL v3 modified `ShareX-HDR` source archive (`ShareX-HDR-21.0.6-Patched-r2-source.zip`) directly as a GitHub Release asset alongside the integrated builds and updated source links accordingly.
 
 ## [v21.0.6-steamsort-r1] - 2026-12-18
 
