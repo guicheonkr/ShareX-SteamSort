@@ -178,7 +178,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1
 
 ---
 
-**Support this project: [Ko-fi](https://ko-fi.com/dracodot)**
+<p align="right"><strong>Support this project: <a href="https://ko-fi.com/dracodot">Ko-fi</a></strong></p>
 
 ---
 

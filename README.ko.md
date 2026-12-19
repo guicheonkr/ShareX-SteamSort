@@ -178,7 +178,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1
 
 ---
 
-**프로젝트 후원: [Fairy](https://fairy.hada.io/@steamsort)**
+<p align="right"><strong>프로젝트 후원: <a href="https://fairy.hada.io/@steamsort">Fairy</a></strong></p>
 
 ---
 
