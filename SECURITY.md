@@ -12,7 +12,7 @@ Security fixes are provided for the latest release line only.
 
 | Version | Supported |
 | :--- | :--- |
-| `v21.0.6-steamsort-r3` (latest) | :white_check_mark: |
+| `v21.0.6-steamsort-r2` (latest) | :white_check_mark: |
 | Older versions | :x: |
 
 ### Reporting a Vulnerability
@@ -43,7 +43,7 @@ Please include:
 
 | 버전 | 지원 여부 |
 | :--- | :--- |
-| `v21.0.6-steamsort-r3` (최신) | :white_check_mark: |
+| `v21.0.6-steamsort-r2` (최신) | :white_check_mark: |
 | 이전 버전 | :x: |
 
 ### 취약점 제보 방법
