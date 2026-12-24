@@ -4,6 +4,20 @@ All notable changes to **ShareX-SteamSort** are documented in this file.
 
 ## [Unreleased]
 
+## [v21.0.6-steamsort-r3] - 2026-12-24
+
+### Patched `ShareX-HDR` Integrated Build
+- **Modern Image Editor memory leak fix (`ShareX.ImageEditor`, `TaskHelpers.cs`)**:
+  - Updated `EditorWindow.OnClosed()` to dispose all editor bitmaps, `EditorCore` history/annotations, `SpotlightOverlayControl` blur cache, `SKCanvasControl` backing `WriteableBitmap`, and `MainViewModel` bitmaps inside `finally` after `base.OnClosed(e)` so `AvaloniaIntegration` result/HDR overlay export handlers run first, then calls `SKGraphics.PurgeAllCaches()`.
+  - Cleared static `MainViewModel.Current`, disposed replaced `PreviewImage` instances, and added `CancellationTokenSource` cancellation (`CancelNotifications()`) in `MainViewModel.Notifications.cs` so in-flight toast delays or hover-wait loops terminate immediately on window close.
+  - Added `_isDisposed` and lock guards in `SKCanvasControl` and `EditorView` (`RenderCore()` and `_editorCore.ImageChanged`) to prevent post-close callbacks after destructive edits (e.g., crop) from re-allocating bitmaps, and detached all `MainViewModel`/`Window`/`ThemeManager`/selection event subscriptions on close/unload.
+  - Disposed the input GDI+ `Bitmap` in `TaskHelpers.AnnotateImageModern()` immediately after converting to `SKBitmap` (matching `AnnotateImageLegacy`).
+- **Upstream PR**: Submitted standalone patch via `GotoFinal/ShareX-HDR` PR `#34` (`ShareX/ShareX-Classic` does not include the Avalonia `ShareX.ImageEditor`).
+- **Packaging**: Rebuilt `r3` installer, portable zip (preserving upstream `ShareX-HDR` portable layout), and GPL v3 source archive (`ShareX-HDR-21.0.6-Patched-r3-source.zip`).
+
+### Documentation
+- Updated `README.md`, `README.ko.md`, `SECURITY.md`, and `CHANGELOG.md` for `v21.0.6-steamsort-r3` and upstream PR `#34`.
+
 ## [v21.0.6-steamsort-r2] - 2026-12-19
 
 ### Patched `ShareX-HDR` Integrated Build

@@ -22,7 +22,7 @@ ShareX(`ShareX-Classic` / `ShareX-HDR`)에서 쓰던 단축키, 이미지 포맷
 | 사용 환경 | 추천 다운로드 ([최신 릴리즈](https://github.com/guicheonkr/ShareX-SteamSort/releases/latest)) |
 | :--- | :--- |
 | 이미 `ShareX-Classic` 또는 `ShareX-HDR`을 사용 중인 경우 | **`Setup-ShareX-SteamSort.exe`** (설치형·포터블 ShareX 겸용 1회용 설정 도구) |
-| 4K HDR·클립보드·토스트 메모리/스레드 누수 수정 + 단일 관리 메인 창 미리보기까지 원하는 경우 | **패치판 `ShareX-HDR` + SteamSort 통합 빌드** (설치본 또는 포터블) |
+| 4K HDR·클립보드·토스트·모던 이미지 편집기 메모리/스레드 누수 수정 + 단일 관리 메인 창 미리보기까지 원하는 경우 | **패치판 `ShareX-HDR` + SteamSort 통합 빌드** (설치본 또는 포터블) |
 
 ---
 
@@ -45,7 +45,7 @@ ShareX(`ShareX-Classic` / `ShareX-HDR`)에서 쓰던 단축키, 이미지 포맷
 - **기존 ShareX 설정 보존**
   - 동작 연결에 필요한 최소 필드만 병합하기 전에 `ApplicationConfig.json`을 백업하며, 기존 이미지 포맷(PNG/JPG), 파일명 규칙, 단축키는 그대로 유지합니다.
 - **패치판 `ShareX-HDR + SteamSort` 통합 빌드**
-  - 반복적인 4K HDR 캡처 시 발생하는 D3D11/WinRT 스레드 및 LOH 메모리 누수 수정, 클립보드 GDI `HBITMAP`·토스트/작업 이미지 메모리 누수 수정, 지연 썸네일 패널 생성, 단일 관리 모드 및 파일 이름·위치를 변경하는 기타 외부 동작(External Actions)을 위한 출력 경로 추적(`SHAREX_OUTPUT_PATH=`), 그리고 `%ShareXAppDir%` 포터블 지원을 포함합니다. *(`ShareX-HDR` 및 `ShareX-Classic` 업스트림에도 제출됨.)*
+  - 반복적인 4K HDR 캡처 시 발생하는 D3D11/WinRT 스레드 및 LOH 메모리 누수 수정, 클립보드 GDI `HBITMAP`·토스트/작업 이미지 메모리 누수 수정, 모던 이미지 편집기(`ShareX.ImageEditor`) 종료 시 비트맵·타이머·이벤트 메모리 누수 수정, 지연 썸네일 패널 생성, 단일 관리 모드 및 파일 이름·위치를 변경하는 기타 외부 동작(External Actions)을 위한 출력 경로 추적(`SHAREX_OUTPUT_PATH=`), 그리고 `%ShareXAppDir%` 포터블 지원을 포함합니다. *(`ShareX-HDR` 및 `ShareX-Classic` 업스트림에도 제출됨.)*
 
 ---
 
@@ -65,7 +65,7 @@ ShareX(`ShareX-Classic` / `ShareX-HDR`)에서 쓰던 단축키, 이미지 포맷
 5. 완료 후 `Setup-ShareX-SteamSort.exe`는 삭제해도 되며, `Scripts\` 폴더(`SteamSort.ps1`, `SteamShotWorker.exe`, 그리고 발견된 경우 로컬에 캐시된 `steam_api64.dll`)는 유지하세요.
 
 ### 2. 패치판 `ShareX-HDR` + SteamSort 통합 빌드 ([최신 릴리즈](https://github.com/guicheonkr/ShareX-SteamSort/releases/latest))
-4K HDR·클립보드·토스트 메모리/스레드 누수 수정, 출력 경로 추적(`SHAREX_OUTPUT_PATH=`), `%ShareXAppDir%` 포터블 변수 지원을 포함합니다.
+4K HDR·클립보드·토스트·모던 이미지 편집기 메모리/스레드 누수 수정, 출력 경로 추적(`SHAREX_OUTPUT_PATH=`), `%ShareXAppDir%` 포터블 변수 지원을 포함합니다.
 - **2-1. 설치본**: `ShareX-HDR-<버전>-Patched-SteamSort-<리비전>-setup-x64.exe`
   - 기본 설치 경로: `C:\Program Files\ShareX`
   - 설치 중 `1. Keep original screenshot in ShareX folder as well (-KeepOriginal)`(원본 보존) 또는 `2. Single copy in Steam folder only (delete ShareX original)`(단일 관리) 선택
@@ -186,6 +186,6 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1
 
 - 이 저장소의 스크립트 및 설정 도구 소스(`SteamSort.ps1`, `SteamShotWorker/`, `SetupTool/`, `build.ps1`)는 [MIT License](LICENSE)로 라이선스됩니다.
 - 이 저장소나 릴리즈 에셋에는 **Valve Corporation 바이너리(`steam_api64.dll`)를 동봉하거나 재배포하지 않으며**, 실시간 등록은 Steam 라이브러리에 이미 설치된 로컬 Valve 서명 `steam_api64.dll`을 동적으로 로드합니다(없는 경우 폴더 모드로 깔끔하게 폴백합니다).
-- 통합 빌드의 패치판 `ShareX-HDR` 애플리케이션은 **GPL v3**로 라이선스되며, 코드 링크가 아니라 오직 외부 프로세스 실행(ShareX `동작(External Action)`)을 통해서만 `ShareX-SteamSort`(MIT)를 실행합니다. [GotoFinal/ShareX-HDR](https://github.com/GotoFinal/ShareX-HDR) 기반의 전체 수정 소스 아카이브(`ShareX-HDR-<버전>-Patched-<리비전>-source.zip`)는 통합 바이너리와 함께 [Releases](https://github.com/guicheonkr/ShareX-SteamSort/releases/latest)에 공개되어 있습니다(개별 ShareX 패치는 [GotoFinal/ShareX-HDR](https://github.com/GotoFinal/ShareX-HDR) PR [#26](https://github.com/GotoFinal/ShareX-HDR/pull/26)–[#33](https://github.com/GotoFinal/ShareX-HDR/pull/33) 및 [ShareX/ShareX-Classic](https://github.com/ShareX/ShareX-Classic) Issue [#5](https://github.com/ShareX/ShareX-Classic/issues/5)–[#10](https://github.com/ShareX/ShareX-Classic/issues/10)을 통해 업스트림에도 제출됨).
+- 통합 빌드의 패치판 `ShareX-HDR` 애플리케이션은 **GPL v3**로 라이선스되며, 코드 링크가 아니라 오직 외부 프로세스 실행(ShareX `동작(External Action)`)을 통해서만 `ShareX-SteamSort`(MIT)를 실행합니다. [GotoFinal/ShareX-HDR](https://github.com/GotoFinal/ShareX-HDR) 기반의 전체 수정 소스 아카이브(`ShareX-HDR-<버전>-Patched-<리비전>-source.zip`)는 통합 바이너리와 함께 [Releases](https://github.com/guicheonkr/ShareX-SteamSort/releases/latest)에 공개되어 있습니다(개별 ShareX 패치는 [GotoFinal/ShareX-HDR](https://github.com/GotoFinal/ShareX-HDR) PR [#26](https://github.com/GotoFinal/ShareX-HDR/pull/26)–[#34](https://github.com/GotoFinal/ShareX-HDR/pull/34) 및 [ShareX/ShareX-Classic](https://github.com/ShareX/ShareX-Classic) Issue [#5](https://github.com/ShareX/ShareX-Classic/issues/5)–[#10](https://github.com/ShareX/ShareX-Classic/issues/10)을 통해 업스트림에도 제출됨).
 - 관련 프로젝트: [ShareX/ShareX-Classic](https://github.com/ShareX/ShareX-Classic) · [GotoFinal/ShareX-HDR](https://github.com/GotoFinal/ShareX-HDR)
 - 고지 사항: AI의 도움을 받아 구현되었으며, 모든 변경 사항은 로컬에서 검토·빌드·검증되었습니다.

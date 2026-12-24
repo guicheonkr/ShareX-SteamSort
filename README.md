@@ -22,7 +22,7 @@ Keep your ShareX (`ShareX-Classic` / `ShareX-HDR`) hotkeys, image formats, and e
 | Your Setup | Recommended Download ([Latest Release](https://github.com/guicheonkr/ShareX-SteamSort/releases/latest)) |
 | :--- | :--- |
 | Already using `ShareX-Classic` or `ShareX-HDR` | **`Setup-ShareX-SteamSort.exe`** (one-shot setup tool for installed & portable ShareX) |
-| Want 4K HDR / clipboard / toast memory & thread leak fixes + single-copy main window preview | **Patched `ShareX-HDR` + SteamSort integrated build** (Installer or Portable) |
+| Want 4K HDR / clipboard / toast / Modern Image Editor memory & thread leak fixes + single-copy main window preview | **Patched `ShareX-HDR` + SteamSort integrated build** (Installer or Portable) |
 
 ---
 
@@ -45,7 +45,7 @@ Keep your ShareX (`ShareX-Classic` / `ShareX-HDR`) hotkeys, image formats, and e
 - **Preserves your existing ShareX settings**
   - Backs up `ApplicationConfig.json` before merging only the minimum fields needed to hook up the action, leaving your image format (PNG/JPG), filename pattern, and hotkeys untouched.
 - **Patched `ShareX-HDR + SteamSort` integrated build**
-  - Includes D3D11/WinRT thread and LOH memory leak fixes for repeated 4K HDR captures, clipboard GDI `HBITMAP` and toast/task image memory leak fixes, lazy thumbnail panel creation, output path tracking (`SHAREX_OUTPUT_PATH=`) for single-copy mode and any other External Actions that rename or move files, and `%ShareXAppDir%` portable support. *(Submitted upstream to `ShareX-HDR` and `ShareX-Classic`.)*
+  - Includes D3D11/WinRT thread and LOH memory leak fixes for repeated 4K HDR captures, clipboard GDI `HBITMAP` and toast/task image memory leak fixes, Modern Image Editor (`ShareX.ImageEditor`) close-time bitmap/timer/event memory leak fixes, lazy thumbnail panel creation, output path tracking (`SHAREX_OUTPUT_PATH=`) for single-copy mode and any other External Actions that rename or move files, and `%ShareXAppDir%` portable support. *(Submitted upstream to `ShareX-HDR` and `ShareX-Classic`.)*
 
 ---
 
@@ -65,7 +65,7 @@ If you already use `ShareX-Classic` or `ShareX-HDR`, you only need **`Setup-Shar
 5. Afterwards, you may delete `Setup-ShareX-SteamSort.exe`; keep the `Scripts\` folder (`SteamSort.ps1`, `SteamShotWorker.exe`, and locally cached `steam_api64.dll` if discovered).
 
 ### 2. Patched `ShareX-HDR` + SteamSort integrated builds ([Latest Release](https://github.com/guicheonkr/ShareX-SteamSort/releases/latest))
-Includes 4K HDR / clipboard / toast memory & thread leak fixes, output path tracking (`SHAREX_OUTPUT_PATH=`), and `%ShareXAppDir%` portable variable support.
+Includes 4K HDR / clipboard / toast / Modern Image Editor memory & thread leak fixes, output path tracking (`SHAREX_OUTPUT_PATH=`), and `%ShareXAppDir%` portable variable support.
 - **2-1. Installer**: `ShareX-HDR-<version>-Patched-SteamSort-<rev>-setup-x64.exe`
   - Default install path: `C:\Program Files\ShareX`
   - Choose `1. Keep original screenshot in ShareX folder as well (-KeepOriginal)` or `2. Single copy in Steam folder only (delete ShareX original)` during setup
@@ -186,6 +186,6 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1
 
 - Scripts and setup tool sources in this repository (`SteamSort.ps1`, `SteamShotWorker/`, `SetupTool/`, `build.ps1`) are licensed under the [MIT License](LICENSE).
 - **No Valve Corporation binaries (`steam_api64.dll`) are bundled or redistributed** in this repository or its release assets; live registration dynamically loads a local Valve-signed `steam_api64.dll` already installed in your Steam library (and falls back cleanly to folder mode if none is present).
-- The patched `ShareX-HDR` application in the integrated builds is licensed under **GPL v3** and runs `ShareX-SteamSort` (MIT) strictly via external process execution (ShareX `External Action`) rather than code linking; the full modified source archive (`ShareX-HDR-<version>-Patched-<rev>-source.zip`) based on [GotoFinal/ShareX-HDR](https://github.com/GotoFinal/ShareX-HDR) is published alongside the integrated binaries in [Releases](https://github.com/guicheonkr/ShareX-SteamSort/releases/latest) (standalone ShareX patches are also submitted upstream via [GotoFinal/ShareX-HDR](https://github.com/GotoFinal/ShareX-HDR) PRs [#26](https://github.com/GotoFinal/ShareX-HDR/pull/26)–[#33](https://github.com/GotoFinal/ShareX-HDR/pull/33) and [ShareX/ShareX-Classic](https://github.com/ShareX/ShareX-Classic) Issues [#5](https://github.com/ShareX/ShareX-Classic/issues/5)–[#10](https://github.com/ShareX/ShareX-Classic/issues/10)).
+- The patched `ShareX-HDR` application in the integrated builds is licensed under **GPL v3** and runs `ShareX-SteamSort` (MIT) strictly via external process execution (ShareX `External Action`) rather than code linking; the full modified source archive (`ShareX-HDR-<version>-Patched-<rev>-source.zip`) based on [GotoFinal/ShareX-HDR](https://github.com/GotoFinal/ShareX-HDR) is published alongside the integrated binaries in [Releases](https://github.com/guicheonkr/ShareX-SteamSort/releases/latest) (standalone ShareX patches are also submitted upstream via [GotoFinal/ShareX-HDR](https://github.com/GotoFinal/ShareX-HDR) PRs [#26](https://github.com/GotoFinal/ShareX-HDR/pull/26)–[#34](https://github.com/GotoFinal/ShareX-HDR/pull/34) and [ShareX/ShareX-Classic](https://github.com/ShareX/ShareX-Classic) Issues [#5](https://github.com/ShareX/ShareX-Classic/issues/5)–[#10](https://github.com/ShareX/ShareX-Classic/issues/10)).
 - Related projects: [ShareX/ShareX-Classic](https://github.com/ShareX/ShareX-Classic) · [GotoFinal/ShareX-HDR](https://github.com/GotoFinal/ShareX-HDR)
 - Disclosure: AI-assisted implementation; all changes were reviewed, built, and verified locally.
